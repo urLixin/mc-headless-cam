@@ -1,0 +1,12 @@
+# Captures from local runs
+*.png
+*.mp4
+*.gif
+!docs/images/*
+# Python
+__pycache__/
+*.pyc
+# Editors
+.vscode/
+.idea/
+*.swp
