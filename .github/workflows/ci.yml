@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      smoke:
+        description: "Run the end-to-end smoke test (downloads Minecraft from Mojang and runs a local vanilla server)"
+        type: boolean
+        default: false
+      accept_eula:
+        description: "I accept Mojang's EULA (https://aka.ms/MinecraftEULA) for the test server"
+        type: boolean
+        default: false
+      version:
+        description: "Minecraft version"
+        default: "1.21.11"
+
+jobs:
+  lint-and-unit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: shellcheck
+        run: shellcheck bin/mccam examples/*.sh tests/*.sh tools/*.sh
+      - name: compile
+        run: python -m py_compile lib/*.py tools/*.py tests/unit/*.py
+      - name: unit tests
+        run: python -m unittest discover -s tests/unit -v
+
+  smoke:
+    if: github.event_name == 'workflow_dispatch' && inputs.smoke && inputs.accept_eula
+    needs: lint-and-unit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: host tools for the checks
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: smoke test
+        env:
+          MCCAM_SMOKE: "1"
+          MCCAM_ACCEPT_EULA: "1"
+        run: tests/smoke.sh "${{ inputs.version }}"
