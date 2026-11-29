@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 (2026-11-29)
+
+Runs on more systems.
+
+- Podman support: used when Docker is not installed, or with `MCCAM_DOCKER=podman`. Rootless
+  Podman and rootless Docker keep cache files owned by you.
+- SELinux hosts (Fedora, RHEL): the cache is mounted with `:z`.
+- Windows through WSL2 and macOS (Docker Desktop, OrbStack, Colima) documented; ARM hosts run
+  the x86_64 image emulated (`--platform linux/amd64`).
+- RCON uses a port published on 127.0.0.1, so it works where container addresses are not
+  reachable from the host (Docker Desktop, rootless Podman). Restart test servers started by 0.1.0.
+- The host side needs only bash 4.4+, python3, coreutils, grep and sed: no GNU-only flags,
+  no `awk` or `sed -i`. `mccam doctor` checks for them and explains WSL2, macOS and ARM.
+- CI runs the unit tests on Alpine, Debian, Ubuntu, Fedora, Arch, openSUSE and macOS.
+- Verified end to end on Alpine 3.22, Debian 13, Ubuntu 24.04, Fedora 43, Arch and
+  openSUSE Tumbleweed (Docker), and with rootless Podman 6.
+
 ## 0.1.0 (2026-11-29)
 
 First public release.

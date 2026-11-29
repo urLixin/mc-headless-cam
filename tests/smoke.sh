@@ -49,6 +49,8 @@ echo "smoke: Minecraft $VERSION"
 check "setup downloads and verifies the client" "$MCCAM" setup
 check "build makes the image" "$MCCAM" build
 check "test server starts" "$MCCAM" server start
+# Later checks read logs that an earlier run may have left behind: stop here, not pass on them.
+[ "$FAIL" = 0 ] || exit 1
 check "client launches and joins" "$MCCAM" launch --name smoke1 --size 854x480 --wait
 sleep 8   # let the first chunks render
 "$MCCAM" shot --name smoke1 "$OUT/shot.png" >/dev/null

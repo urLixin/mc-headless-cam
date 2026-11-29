@@ -32,6 +32,35 @@ jobs:
       - name: unit tests
         run: python -m unittest discover -s tests/unit -v
 
+  # The host side of mccam (bash, python, coreutils or busybox) on other distros and macOS.
+  unit-distros:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["alpine:3.22", "debian:13", "ubuntu:22.04", "fedora:43", "archlinux:latest", "opensuse/tumbleweed:latest"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: unit tests on ${{ matrix.image }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src "${{ matrix.image }}" sh -ec '
+            if command -v apk >/dev/null; then apk add -q bash python3
+            elif command -v dnf >/dev/null; then dnf -qy install python3
+            elif command -v pacman >/dev/null; then pacman -Sy --noconfirm -q bash python
+            elif command -v zypper >/dev/null; then zypper -nq in python3
+            else apt-get update -qq && apt-get install -yqq python3; fi
+            python3 -m unittest discover -s tests/unit -v
+            bin/mccam doctor || true'
+
+  unit-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash 4.4+ (macOS ships 3.2)
+        run: brew install bash
+      - name: unit tests
+        run: python3 -m unittest discover -s tests/unit -v
+
   smoke:
     if: github.event_name == 'workflow_dispatch' && inputs.smoke && inputs.accept_eula
     needs: lint-and-unit

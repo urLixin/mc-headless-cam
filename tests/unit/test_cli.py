@@ -1,6 +1,7 @@
 """bin/mccam argument handling and error messages. No Docker needed: every case here must
 fail (or answer) before mccam would talk to Docker."""
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -82,7 +83,8 @@ class Cli(unittest.TestCase):
             if src:
                 os.symlink(src, os.path.join(bare, tool))
         env = {"PATH": bare, "HOME": tempfile.gettempdir()}
-        p = subprocess.run(["/bin/bash", MCCAM, "status"], capture_output=True, text=True, env=env, timeout=30)
+        # The bash on PATH, not /bin/bash: macOS ships bash 3.2 there, mccam needs 4.4.
+        p = subprocess.run([shutil.which("bash"), MCCAM, "status"], capture_output=True, text=True, env=env, timeout=30)
         self.assertEqual(p.returncode, 1)
         self.assertIn("docker not found", p.stderr)
         self.assertEqual(len(p.stderr.strip().splitlines()), 1)

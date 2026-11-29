@@ -4,6 +4,7 @@
 Each command is sent on one connection and its reply printed on its own line.
 Exit codes: 0 ok, 2 cannot connect, 3 auth refused.
 """
+import re
 import socket
 import struct
 import sys
@@ -49,7 +50,7 @@ def main():
         for command in sys.argv[4:]:
             sock.sendall(packet(2, 2, command))
             _, out = read(sock)
-            print(out)
+            print(re.sub("§.", "", out))  # drop Minecraft colour codes
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue.svg">
   <img alt="CI" src="https://img.shields.io/badge/CI-shellcheck%20%2B%20unit%20tests-brightgreen">
   <img alt="Minecraft 1.21.11 and 26.3" src="https://img.shields.io/badge/Minecraft-1.21.11%20%7C%2026.3-62b47a">
-  <img alt="Linux x86_64" src="https://img.shields.io/badge/platform-Linux%20x86__64-lightgrey">
+  <img alt="Linux, Windows (WSL2), macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20(WSL2)%20%7C%20macOS-lightgrey">
 </p>
 
 <p align="center">
@@ -50,8 +50,8 @@ runtime (Java, Xvfb, Mesa, ffmpeg, xdotool); the game files are mounted in.
 
 | | |
 |---|---|
-| OS | Linux, x86_64. Tested on CachyOS (kernel 7.3) with Docker 29. |
-| Tools | `bash` 4+, `python3` 3.8+, Docker Engine (your user in the `docker` group) |
+| OS | Linux (any distro), Windows through WSL2, macOS. See [Platforms](#platforms). |
+| Tools | `bash` 4.4+, `python3` 3.8+, and Docker (Engine, Desktop, rootless) or Podman |
 | Disk | about 350 MB per Minecraft version plus about 1.1 GB per Docker image (one per Java version) |
 | GPU | none needed: rendering is software (llvmpipe) |
 | Minecraft | no install needed; `mccam setup` downloads it |
@@ -67,6 +67,21 @@ mccam doctor
 ```
 
 `mccam doctor` checks the machine and tells you what to fix.
+
+### Platforms
+
+| Platform | How |
+|---|---|
+| Debian, Ubuntu, Mint | `sudo apt install bash python3 docker.io` and add yourself to the `docker` group (or use Docker's own packages). |
+| Fedora, RHEL, Rocky, Alma | `sudo dnf install python3 podman` works as is. Docker works too. SELinux is handled. |
+| Arch, Manjaro, CachyOS, EndeavourOS | `sudo pacman -S python docker` (or `podman`). |
+| openSUSE | `sudo zypper in python3 docker` (or `podman`). |
+| Alpine | `apk add bash python3 docker-cli` and a Docker daemon. |
+| Windows 10/11 | Install WSL2 with Ubuntu (`wsl --install`), then either Docker Desktop with WSL integration turned on, or Docker Engine inside WSL. Clone and run mccam **inside the WSL terminal**. PowerShell, cmd and Git Bash are not supported. |
+| macOS | Docker Desktop, OrbStack or Colima, and a newer bash (`brew install bash`; macOS ships 3.2). Apple Silicon runs the image through Rosetta. |
+
+mccam uses Docker when it is installed and Podman otherwise; force one with `MCCAM_DOCKER=podman`.
+Rootless Docker and rootless Podman both work, and files in the cache stay owned by you.
 
 ## Quickstart
 
@@ -206,12 +221,16 @@ Run it on a network you trust: an offline-mode server lets anyone join under any
 | Stack traces about `api.minecraftservices.com` or Realms in the client log | Harmless: the container has no account and often no DNS; offline play does not need them. |
 | `F1` also hides the held item | Expected in vanilla. Take first-person item shots with the HUD on. |
 | Gamerule names rejected | 1.21.x and later use snake_case (`send_command_feedback`). |
-| ARM (Apple Silicon, Raspberry Pi) | Not supported yet; the natives selection is x86_64 only. |
+| ARM (Apple Silicon, Raspberry Pi, Graviton) | The image is x86_64 and runs emulated: Docker Desktop uses Rosetta; on ARM Linux install qemu-user binfmt (`docker run --privileged --rm tonistiigi/binfmt --install amd64`). Expect lower frame rates. |
+| `cannot talk to the docker daemon` | Start Docker, or add your user to the `docker` group and log in again. Podman needs no daemon or socket: mccam calls the `podman` command directly. |
+| Permission denied on the cache under Fedora, RHEL or other SELinux hosts | mccam mounts the cache with `:z` when SELinux is on. If you mount it yourself, add `:z` too. |
+| `server rcon` says the server has no RCON port | The server was started by an older mccam. Run `mccam server start --accept-eula` again. |
 
 ## Limitations
 
 - Offline-mode servers only. There is no Microsoft login, by design.
-- Linux x86_64 only.
+- Windows runs it inside WSL2, not in PowerShell or Git Bash.
+- On ARM hosts the x86_64 image runs emulated, so it is slower.
 - Software rendering: fine for checks and short clips at 720p, slow for big scenes or shaders.
 - No sound.
 - Verified versions: **1.21.11** and **26.3** (smoke test: setup, build, join, screenshot, record, chat, two clients). Other versions may work; `mccam versions` lists what Mojang offers.

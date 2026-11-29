@@ -3,7 +3,8 @@
 # No Minecraft files are in this image; they are mounted from the host cache at /mc.
 #   docker build --build-arg JAVA_MAJOR=21 -t mccam-client:java21 docker/
 ARG JAVA_MAJOR=21
-FROM eclipse-temurin:${JAVA_MAJOR}-jre-noble
+# Fully qualified: Podman refuses short image names without a registries.conf alias.
+FROM docker.io/library/eclipse-temurin:${JAVA_MAJOR}-jre-noble
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       xvfb xauth ffmpeg xdotool x11-utils \
       libgl1 libgl1-mesa-dri libegl1 libglx-mesa0 libgles2 \
