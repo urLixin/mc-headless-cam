@@ -1,0 +1,44 @@
+{
+  "id": "1.99.0",
+  "mainClass": "net.minecraft.client.main.Main",
+  "javaVersion": {"component": "java-runtime-delta", "majorVersion": 21},
+  "assetIndex": {"id": "99", "sha1": "0000000000000000000000000000000000000000", "url": "https://example.invalid/indexes/99.json"},
+  "downloads": {
+    "client": {"sha1": "1111111111111111111111111111111111111111", "url": "https://example.invalid/client.jar"},
+    "server": {"sha1": "2222222222222222222222222222222222222222", "url": "https://example.invalid/server.jar"}
+  },
+  "libraries": [
+    {"name": "com.example:plain:1.0",
+     "downloads": {"artifact": {"path": "com/example/plain/1.0/plain-1.0.jar", "sha1": "a", "url": "https://example.invalid/plain.jar"}}},
+    {"name": "com.example:mac-only:1.0", "rules": [{"action": "allow", "os": {"name": "osx"}}],
+     "downloads": {"artifact": {"path": "mac-only.jar", "sha1": "b", "url": "https://example.invalid/mac.jar"}}},
+    {"name": "com.example:not-on-mac:1.0", "rules": [{"action": "allow"}, {"action": "disallow", "os": {"name": "osx"}}],
+     "downloads": {"artifact": {"path": "not-on-mac.jar", "sha1": "c", "url": "https://example.invalid/not-on-mac.jar"}}},
+    {"name": "org.lwjgl:lwjgl:3.3.3:natives-linux", "rules": [{"action": "allow", "os": {"name": "linux"}}],
+     "downloads": {"artifact": {"path": "lwjgl-natives-linux.jar", "sha1": "d", "url": "https://example.invalid/l.jar"}}},
+    {"name": "org.lwjgl:lwjgl:3.3.3:natives-windows", "rules": [{"action": "allow", "os": {"name": "windows"}}],
+     "downloads": {"artifact": {"path": "lwjgl-natives-windows.jar", "sha1": "e", "url": "https://example.invalid/w.jar"}}},
+    {"name": "org.lwjgl:lwjgl:3.3.3:natives-linux-arm64",
+     "downloads": {"artifact": {"path": "lwjgl-natives-linux-arm64.jar", "sha1": "f", "url": "https://example.invalid/a.jar"}}},
+    {"name": "io.netty:netty-epoll:4.2:linux-x86_64", "rules": [{"action": "allow", "os": {"name": "linux"}}],
+     "downloads": {"artifact": {"path": "epoll-x86_64.jar", "sha1": "g", "url": "https://example.invalid/e1.jar"}}},
+    {"name": "io.netty:netty-epoll:4.2:linux-aarch_64", "rules": [{"action": "allow", "os": {"name": "linux"}}],
+     "downloads": {"artifact": {"path": "epoll-aarch_64.jar", "sha1": "h", "url": "https://example.invalid/e2.jar"}}},
+    {"name": "com.example:no-artifact:1.0", "downloads": {}}
+  ],
+  "arguments": {
+    "jvm": [
+      {"rules": [{"action": "allow", "os": {"name": "osx"}}], "value": ["-XstartOnFirstThread"]},
+      {"rules": [{"action": "allow", "os": {"arch": "x86"}}], "value": "-Xss1M"},
+      "-Djava.library.path=${natives_directory}",
+      "-cp", "${classpath}"
+    ],
+    "game": [
+      "--username", "${auth_player_name}", "--version", "${version_name}", "--gameDir", "${game_directory}",
+      "--uuid", "${auth_uuid}", "--accessToken", "${auth_access_token}",
+      {"rules": [{"action": "allow", "features": {"is_demo_user": true}}], "value": "--demo"},
+      {"rules": [{"action": "allow", "features": {"has_custom_resolution": true}}], "value": ["--width", "${resolution_width}", "--height", "${resolution_height}"]},
+      {"rules": [{"action": "allow", "features": {"is_quick_play_multiplayer": true}}], "value": ["--quickPlayMultiplayer", "${quickPlayMultiplayer}"]}
+    ]
+  }
+}
