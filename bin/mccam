@@ -440,8 +440,8 @@ cmd_server() {
   valid_name "$SERVER_NAME"; name=$(srv)
   case "$sub" in
     start)
-      need_python; need_docker
       [ "$ACCEPT_EULA" = 1 ] || die "a Minecraft server only starts once you accept Mojang's EULA (https://aka.ms/MinecraftEULA); if you do, add --accept-eula"
+      need_python; need_docker
       local img jar pw publish=()
       mcsetup server >/dev/null || exit 1
       img=$(need_image) || exit 1
